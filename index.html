@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLF LABS // Spotify Green Adaptive Placement Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --spotify-green: #1DB954;
+            --spotify-black: #121212;
+            --spotify-dark-grey: #181818;
+            --spotify-light-grey: #282828;
+            --bg-dark: #050505;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(29, 185, 84, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(29, 185, 84, 0.04) 0%, transparent 40%),
+                linear-gradient(rgba(29, 185, 84, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(29, 185, 84, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .tech-font { font-family: 'JetBrains Mono', monospace; }
+        .green-text { color: var(--spotify-green); text-shadow: 0 0 10px rgba(29, 185, 84, 0.3); }
+
+        .hud-panel {
+            background: rgba(18, 18, 18, 0.98);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(29, 185, 84, 0.2);
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+            border-radius: 8px;
+        }
+
+        .hud-corner {
+            position: absolute; width: 14px; height: 14px; border-color: var(--spotify-green); border-style: solid;
+        }
+        .hud-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .hud-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+        .hud-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+        .hud-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+        .choice-btn {
+            background: var(--spotify-light-grey);
+            border: 1px solid transparent;
+            color: #b3b3b3;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-align: left;
+            padding: 18px 24px;
+            position: relative;
+            border-radius: 4px;
+        }
+        .choice-btn.selected {
+            background: #333333;
+            border-color: var(--spotify-green);
+            color: white;
+            box-shadow: 0 0 20px rgba(29, 185, 84, 0.15);
+        }
+        .choice-btn:hover:not(.selected) { background: #3e3e3e; color: white; }
+
+        .progress-bar-bg { background: #1a1a1a; height: 4px; border-radius: 2px; overflow: hidden; }
+        .progress-bar-fill { background: var(--spotify-green); height: 100%; transition: width 0.6s ease; box-shadow: 0 0 12px var(--spotify-green); }
+
+        .hide { display: none !important; }
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+        @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100vh); } }
+        .scanner { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: rgba(29, 185, 84, 0.2); animation: scanline 10s linear infinite; pointer-events: none; z-index: 50; }
+
+        .level-badge {
+            background: rgba(29, 185, 84, 0.1);
+            border: 1px solid var(--spotify-green);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: var(--spotify-green);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .pulse { animation: pulseAnim 2s infinite; }
+        @keyframes pulseAnim { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        
+        .cta-btn {
+            background-color: var(--spotify-green);
+            color: black;
+            font-weight: 700;
+            border-radius: 500px;
+            padding: 16px 48px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.75rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .cta-btn:hover {
+            transform: scale(1.04);
+            background-color: #1ed760;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="scanner"></div>
+
+    <!-- MAIN SYSTEM HEADER -->
+    <header class="max-w-5xl mx-auto w-full flex justify-between items-center mb-10 border-b border-white/5 pb-6 relative z-10">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-black italic uppercase tracking-tighter">WOLF <span class="green-text">LABS</span></h1>
+            <p class="text-[0.6rem] tech-font text-gray-500 uppercase tracking-[0.4em]">Deep Proficiency Scanner // Spotify Edition</p>
+        </div>
+        <div class="text-right">
+            <div class="text-[0.55rem] tech-font text-gray-500 uppercase tracking-widest mb-1">Diagnostic Mode</div>
+            <div class="text-lg font-bold tech-font green-text pulse" id="status-tag">CORE_IDLE</div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto w-full flex-grow flex flex-col justify-center relative z-10">
+        
+        <!-- INTRO SCREEN -->
+        <div id="screen-start" class="hud-panel p-8 md:p-16 text-center fade-in">
+            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+
+            <div class="text-6xl mb-8 green-text">🔊</div>
+            <h2 class="text-[0.7rem] tech-font text-gray-400 tracking-[0.5em] mb-4 uppercase">Neural Language Assessment</h2>
+            <h1 class="text-4xl md:text-6xl font-black mb-8 uppercase tracking-tighter">PLACEMENT <span class="green-text">ENGINE</span></h1>
+            <p class="text-sm text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
+                Welcome to the WOLF LABS diagnostic hub. This system uses adaptive logic to map your linguistic proficiency. 
+                <br><br>
+                <span class="text-white font-bold uppercase tracking-widest text-xs">Protocol:</span> The test adapts to your performance. Inaccuracy leads to immediate termination and final placement.
+            </p>
+            
+            <button onclick="startTest()" class="cta-btn">
+                Initialize Diagnostic
+            </button>
+        </div>
+
+        <!-- ACTIVE TEST SCREEN -->
+        <div id="screen-test" class="hide fade-in w-full">
+            <div class="flex justify-between items-end mb-5">
+                <div class="flex items-center gap-4">
+                    <span class="level-badge" id="current-level-tag">A1</span>
+                    <span class="text-[0.65rem] tech-font green-text uppercase tracking-[0.2em]" id="q-counter">System Syncing...</span>
+                </div>
+                <div class="text-[0.55rem] tech-font text-gray-500 tracking-widest" id="complexity-tag">COMPLEXITY: MINIMAL</div>
+            </div>
+            
+            <div class="progress-bar-bg mb-12">
+                <div class="progress-bar-fill" id="progress-bar" style="width: 2%"></div>
+            </div>
+
+            <div class="hud-panel p-8 md:p-16 mb-10">
+                <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+                <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+                
+                <div id="question-area" class="min-h-[320px] flex flex-col justify-center w-full">
+                    <!-- Questions injected here -->
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <span class="text-[0.6rem] tech-font text-gray-500 uppercase tracking-widest">Awaiting valid syntax selection</span>
+                </div>
+                <button id="confirm-btn" onclick="checkAnswer()" class="cta-btn py-3 px-12" style="font-size: 0.65rem;">
+                    Confirm Selection
+                </button>
+            </div>
+        </div>
+
+        <!-- FINAL DIAGNOSTIC REPORT -->
+        <div id="screen-result" class="hide hud-panel p-8 md:p-16 text-center fade-in">
+            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+
+            <div class="text-7xl mb-8">🎧</div>
+            <h2 class="text-[0.7rem] tech-font text-gray-400 tracking-[0.5em] mb-3 uppercase">Diagnostic Finalized</h2>
+            <h1 class="text-4xl md:text-7xl font-black mb-10 uppercase tracking-tighter">LEVEL: <span id="final-level" class="green-text">---</span></h1>
+            
+            <div class="bg-black/40 border border-white/5 p-8 rounded-lg mb-12 inline-block text-left w-full max-w-xl">
+                <h3 class="text-xs tech-font text-gray-500 mb-6 uppercase tracking-widest border-b border-white/5 pb-3">Proficiency Metrics:</h3>
+                <div id="result-description" class="text-sm text-gray-400 leading-relaxed mb-8">
+                    Parsing data nodes...
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-white/5 pt-6">
+                    <div>
+                        <span class="text-[0.6rem] text-gray-600 uppercase tech-font block mb-1">Wolf Series Recommendation</span>
+                        <span id="recommended-series" class="text-xs green-text tech-font font-bold">---</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[0.6rem] text-gray-600 uppercase tech-font block mb-1">Focus Area</span>
+                        <span id="focus-area" class="text-xs green-text tech-font font-bold">---</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="location.reload()" class="bg-transparent border border-white/10 text-gray-500 font-bold py-3 px-12 rounded-full uppercase tracking-widest text-[0.65rem] tech-font hover:text-white transition-all">
+                Re-Run Evaluation
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="max-w-5xl mx-auto w-full text-center mt-12 pt-6 border-t border-white/5">
+        <p class="text-[0.55rem] tech-font text-gray-600 uppercase tracking-[0.4em] italic">Wolf Labs // 80% STT Strategy // Proprietary Diagnostic System</p>
+    </footer>
+
+    <script>
+        // ADAPTIVE QUESTION BANK
+        const questions = {
+            A1: [
+                { q: "Identify the correct structure:", options: ["He am a teacher.", "He are a teacher.", "He is a teacher.", "He be a teacher."], a: 2 },
+                { q: "Choose the correct possessive:", options: ["That is he book.", "That is his book.", "That is him book.", "That is he's book."], a: 1 },
+                { q: "Which one is plural?", options: ["Mouse", "Person", "Child", "People"], a: 3 },
+                { q: "How ______ she go to work?", options: ["do", "does", "is", "has"], a: 1 },
+                { q: "I ______ like coffee, I prefer tea.", options: ["not", "doesn't", "no", "don't"], a: 3 }
+            ],
+            A2: [
+                { q: "What ______ you doing at 10 PM last night?", options: ["was", "did", "were", "are"], a: 2 },
+                { q: "She is ______ than her sister.", options: ["more tall", "taller", "tallest", "the taller"], a: 1 },
+                { q: "Have you ______ been to London?", options: ["never", "ever", "already", "yet"], a: 1 },
+                { q: "We ______ to the cinema yesterday.", options: ["go", "goed", "went", "gone"], a: 2 },
+                { q: "I ______ finish my homework tonight.", options: ["must", "must to", "have", "am"], a: 0 }
+            ],
+            B1: [
+                { q: "If it ______ tomorrow, we will stay at home.", options: ["rains", "rained", "will rain", "would rain"], a: 0 },
+                { q: "The car ______ fixed by the mechanic now.", options: ["is", "is being", "was", "has"], a: 1 },
+                { q: "I ______ since I was a child.", options: ["swim", "swam", "have been swimming", "was swimming"], a: 2 },
+                { q: "She asked me where ______.", options: ["do I live", "I lived", "did I live", "I live"], a: 1 },
+                { q: "You ______ better see a doctor.", options: ["should", "ought", "must to", "had"], a: 3 }
+            ],
+            B2: [
+                { q: "He denied ______ the money.", options: ["to steal", "stealing", "that stole", "steal"], a: 1 },
+                { q: "I ______ the report by the time you arrived.", options: ["finished", "was finishing", "have finished", "had finished"], a: 3 },
+                { q: "He <span class='green-text'>must</span> ______ his keys; he can't open the door.", options: ["lose", "has lost", "have lost", "lost"], a: 2 },
+                { q: "The more you study, ______ you learn.", options: ["the more", "more", "the most", "most"], a: 0 },
+                { q: "Rarely ______ such a beautiful sunset.", options: ["I see", "I have seen", "have I seen", "did I saw"], a: 2 }
+            ],
+            C1: [
+                { q: "It's high time we ______ the truth.", options: ["tell", "told", "should tell", "have told"], a: 1 },
+                { q: "But for his help, I ______ finished the project.", options: ["won't have", "haven't", "wouldn't have", "didn't"], a: 2 },
+                { q: "Were it ______ my support, he would have failed.", options: ["not for", "without", "but for", "no for"], a: 0 },
+                { q: "I would rather you ______ smoke in here.", options: ["don't", "didn't", "not", "won't"], a: 1 },
+                { q: "Under no circumstances ______ this door.", options: ["you must open", "must you open", "should open you", "you should open"], a: 1 }
+            ]
+        };
+
+        const levels = ["A1", "A2", "B1", "B2", "C1"];
+        let currentLevelIdx = 0;
+        let currentQuestionIdx = 0;
+        let correctInLevel = 0;
+        let selectedOptionIdx = null;
+        let totalAnsweredCount = 0;
+
+        function startTest() {
+            document.getElementById('screen-start').classList.add('hide');
+            document.getElementById('screen-test').classList.remove('hide');
+            document.getElementById('status-tag').innerText = "LIVE_SCANNING";
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const levelKey = levels[currentLevelIdx];
+            const qData = questions[levelKey][currentQuestionIdx];
+            const area = document.getElementById('question-area');
+            const confirmBtn = document.getElementById('confirm-btn');
+            
+            confirmBtn.classList.add('hide');
+            selectedOptionIdx = null;
+
+            document.getElementById('current-level-tag').innerText = levelKey;
+            document.getElementById('q-counter').innerText = `NODE_${totalAnsweredCount + 1}`;
+            document.getElementById('complexity-tag').innerText = `COMPLEXITY: ${levelKey === 'C1' ? 'EXTREME' : levelKey === 'B1' || levelKey === 'B2' ? 'HIGH' : 'STANDARD'}`;
+            document.getElementById('progress-bar').style.width = `${((totalAnsweredCount + 1) / 25) * 100}%`;
+
+            let html = `<h2 class="text-xl md:text-2xl font-bold mb-10 leading-relaxed">${qData.q}</h2>`;
+            html += `<div class="grid grid-cols-1 gap-4 w-full">`;
+            qData.options.forEach((opt, idx) => {
+                html += `<button onclick="handleSelection(this, ${idx})" class="choice-btn tech-font text-sm md:text-base">${opt}</button>`;
+            });
+            html += `</div>`;
+            
+            area.innerHTML = html;
+        }
+
+        function handleSelection(btn, idx) {
+            document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedOptionIdx = idx;
+            document.getElementById('confirm-btn').classList.remove('hide');
+        }
+
+        function checkAnswer() {
+            const levelKey = levels[currentLevelIdx];
+            const correctAnswerIdx = questions[levelKey][currentQuestionIdx].a;
+
+            if (selectedOptionIdx === correctAnswerIdx) {
+                correctInLevel++;
+            }
+
+            totalAnsweredCount++;
+            currentQuestionIdx++;
+
+            if (currentQuestionIdx === 5) {
+                if (correctInLevel >= 4) {
+                    if (currentLevelIdx < levels.length - 1) {
+                        currentLevelIdx++;
+                        currentQuestionIdx = 0;
+                        correctInLevel = 0;
+                        renderQuestion();
+                    } else {
+                        showResult("C1");
+                    }
+                } else {
+                    showResult(levels[currentLevelIdx]);
+                }
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function showResult(placedLevel) {
+            document.getElementById('screen-test').classList.add('hide');
+            document.getElementById('screen-result').classList.remove('hide');
+            document.getElementById('status-tag').innerText = "ANALYSIS_COMPLETE";
+            document.getElementById('final-level').innerText = placedLevel;
+
+            const content = {
+                "A1": {
+                    desc: "Sua fundação linguística está em estágio inicial. Você consegue lidar com saudações e dados pessoais básicos. Recomendamos iniciar o mapeamento pelo núcleo A1.",
+                    series: "WOLF MAIN SERIES (A1)",
+                    focus: "Verb To Be & Simple Present"
+                },
+                "A2": {
+                    desc: "Você já superou o básico. Consegue descrever experiências passadas e fazer comparações simples com segurança.",
+                    series: "WOLF MAIN SERIES (A2)",
+                    focus: "Past Simple & Basic Modals"
+                },
+                "B1": {
+                    desc: "Você entrou na zona de independência. Consegue especular sobre situações sociais e descrever planos futuros com fluidez.",
+                    series: "WOLF LABS B1 / WOLFSTATION",
+                    focus: "Passive Voice & Conditionals"
+                },
+                "B2": {
+                    desc: "Domínio avançado. Você consegue argumentar pontos complexos e analisar contextos digitais exigentes sem hesitação.",
+                    series: "WOLFLIX / WOLFFY (ADVANCED)",
+                    focus: "Perfect Tenses & Deduction"
+                },
+                "C1": {
+                    desc: "Mestre da arquitetura do sistema. Sua fluência é próxima à de um nativo, capaz de lidar com nuances sutis, inversões e tons acadêmicos.",
+                    series: "WOLF SUPREME CONVERSATION",
+                    focus: "Inversion & Subjunctive"
+                }
+            };
+
+            const data = content[placedLevel];
+            document.getElementById('result-description').innerText = data.desc;
+            document.getElementById('recommended-series').innerText = data.series;
+            document.getElementById('focus-area').innerText = data.focus;
+        }
+    </script>
+</body>
+</html>
